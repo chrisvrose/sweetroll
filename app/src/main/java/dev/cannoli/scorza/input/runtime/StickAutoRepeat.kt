@@ -75,7 +75,9 @@ class StickAutoRepeat @Inject constructor(
         private const val DIR_DOWN = 2
         private const val DIR_LEFT = 3
         private const val DIR_RIGHT = 4
-        private const val INITIAL_DELAY_MS = 280L
-        private const val REPEAT_INTERVAL_MS = 80L
+        // Longer than a d-pad — sticks are harder to release cleanly, matching TV remote / PS5 XMB pacing.
+        private const val INITIAL_DELAY_MS = 500L
+        /** Repeat interval matching ~6 item/s */
+        private const val REPEAT_INTERVAL_MS = 150L
     }
 }

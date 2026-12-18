@@ -596,7 +596,7 @@ class DialogInputHandler @Inject constructor(
                 when (ds.rows.getOrNull(ds.selectedIndex)) {
                     dev.cannoli.scorza.ui.quickmenu.QuickMenuRow.ROMM -> {
                         nav.dialogState.value = DialogState.None
-                        nav.push(dev.cannoli.scorza.navigation.LauncherScreen.RommPlatformList())
+                        nav.push(LauncherScreen.RommPlatformList())
                     }
                     dev.cannoli.scorza.ui.quickmenu.QuickMenuRow.DOWNLOADS -> nav.dialogState.value = DialogState.RommDownloads(fromQuickMenu = true)
                     dev.cannoli.scorza.ui.quickmenu.QuickMenuRow.SYNC_HISTORY -> openSyncHistory()
@@ -1906,8 +1906,6 @@ class DialogInputHandler @Inject constructor(
         val rom = (item as? ListItem.RomItem)?.rom
         val app = (item as? ListItem.AppItem)?.app
         val isApk = app != null
-        val platformTag = rom?.platformTag ?: (if (app?.type == AppType.TOOL) "tools" else "ports")
-        val romPath = rom?.path?.absolutePath
         val isFav = when {
             rom != null -> rom.id in glState.favoriteRomIds
             app != null -> app.id in glState.favoriteAppIds
@@ -1919,7 +1917,7 @@ class DialogInputHandler @Inject constructor(
             if (isApk) {
                 add(MENU_MANAGE_COLLECTIONS)
                 add(MENU_RENAME)
-                if (app?.artFile != null) add(MENU_DELETE_ART)
+                if (app.artFile != null) add(MENU_DELETE_ART)
                 add(MENU_REMOVE)
             } else {
                 addAll(gameContextOptions.map { menuItem ->
@@ -2162,14 +2160,14 @@ class DialogInputHandler @Inject constructor(
             return
         }
         if (state.gameName == "romm_search") {
-            (nav.currentScreen as? dev.cannoli.scorza.navigation.LauncherScreen.RommGameList)?.let {
+            (nav.currentScreen as? LauncherScreen.RommGameList)?.let {
                 nav.replaceTop(it.copy(search = state.currentName.trim(), selectedIndex = 0, scrollTarget = 0))
             }
             nav.dialogState.value = DialogState.None
             return
         }
         if (state.gameName == "romm_collection_search") {
-            (nav.currentScreen as? dev.cannoli.scorza.navigation.LauncherScreen.RommCollectionGameList)?.let {
+            (nav.currentScreen as? LauncherScreen.RommCollectionGameList)?.let {
                 nav.replaceTop(it.copy(search = state.currentName.trim(), selectedIndex = 0, scrollTarget = 0))
             }
             nav.dialogState.value = DialogState.None
@@ -2191,7 +2189,7 @@ class DialogInputHandler @Inject constructor(
             val name = state.currentName.trim()
             nav.dialogState.value = DialogState.None
             if (name.isNotBlank()) {
-                val s = nav.currentScreen as? dev.cannoli.scorza.navigation.LauncherScreen.SaveSlots ?: return
+                val s = nav.currentScreen as? LauncherScreen.SaveSlots ?: return
                 ioScope.launch {
                     runCatching { slotManager.create(s.gameKey, s.tag, s.base, s.romId, s.emulator, name) }
                         .onFailure { ErrorLog.write("save slot create failed: ${it.message}") }
@@ -2205,7 +2203,7 @@ class DialogInputHandler @Inject constructor(
             val newSlot = state.currentName.trim()
             nav.dialogState.value = DialogState.None
             if (newSlot.isNotBlank() && newSlot != oldSlot) {
-                val s = nav.currentScreen as? dev.cannoli.scorza.navigation.LauncherScreen.SaveSlots ?: return
+                val s = nav.currentScreen as? LauncherScreen.SaveSlots ?: return
                 ioScope.launch {
                     runCatching { slotManager.rename(s.gameKey, s.tag, s.base, s.romId, s.emulator, oldSlot, newSlot) }
                         .onFailure { ErrorLog.write("save slot rename failed: ${it.message}") }

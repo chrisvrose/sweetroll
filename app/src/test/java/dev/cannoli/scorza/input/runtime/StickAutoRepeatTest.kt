@@ -9,6 +9,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -50,5 +52,21 @@ class StickAutoRepeatTest {
         autoRepeat.handleMotion(motion(stickY = 0f), dispatcherHandled = false)
         verify(exactly = 0) { dispatcher.onDown() }
         verify(exactly = 0) { dispatcher.onUp() }
+    }
+
+    @Test fun `auto-repeat does not fire before initial delay elapses`() {
+        autoRepeat.handleMotion(motion(stickY = 0.7f), dispatcherHandled = false)
+        verify(exactly = 1) { dispatcher.onDown() }  // immediate first fire
+        ShadowLooper.idleMainLooper(499, TimeUnit.MILLISECONDS)
+        verify(exactly = 1) { dispatcher.onDown() }  // still just the one — repeat not yet due
+    }
+
+    @Test fun `auto-repeat fires after initial delay then continues at repeat interval`() {
+        autoRepeat.handleMotion(motion(stickY = 0.7f), dispatcherHandled = false)
+        verify(exactly = 1) { dispatcher.onDown() }
+        ShadowLooper.idleMainLooper(500, TimeUnit.MILLISECONDS)   // initial delay
+        verify(exactly = 2) { dispatcher.onDown() }
+        ShadowLooper.idleMainLooper(150, TimeUnit.MILLISECONDS)   // one repeat interval
+        verify(exactly = 3) { dispatcher.onDown() }
     }
 }

@@ -221,9 +221,7 @@ class EmulatorMappingBuilder @Inject constructor(
         if (romId == null) {
             items.add(MappingItem.Divider())
 
-            // Firmware belongs to the selected core, so gate on the actual choice. Gating on
-            // isRicotta made every platform show BIOS, including standalone ones, and reading
-            // the core from the platform default reported firmware for a core nobody picked.
+            // Firmware belongs to the selected core, so gate on the actual choice.
             val biosCore = current?.takeIf { it.source != EmulatorSource.Standalone }?.coreId.orEmpty()
             if (biosCore.isNotBlank()) {
                 val biosDir = CannoliPaths(File(settings.sdCardRoot)).biosFor(tag)
